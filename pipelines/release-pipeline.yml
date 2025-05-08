@@ -49,6 +49,18 @@ stages:
               echo "Resolved path: $(manifestsPath)/service-b/deployment.yaml"
             displayName: 'Debug: Check Directory Tree'
           
+          
+
+          - task: AzureCLI@2
+            displayName: 'Get AKS Credentials'
+            inputs:
+              azureSubscription: $(azureSubscriptionEndpoint)
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                # Get AKS credentials for kubectl
+                az aks get-credentials --resource-group $(resourceGroup) --name $(aksCluster)
+
 
           - task: AzureCLI@2
             displayName: 'Create ACR Secret in Kubernetes'
