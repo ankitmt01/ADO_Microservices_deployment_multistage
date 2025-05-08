@@ -1,6 +1,6 @@
 resource_group_name = "rg-preprod"
 location            = "East US"
-acr_name            = "preprodacs"
+acr_name            = "preprodacs8795478"
 aks_name            = "hellosdev"  # Same cluster as dev (no changes)
 dns_prefix          = "hell-preprod"
 node_count          = 1    # Same as dev (one node pool for all)
