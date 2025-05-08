@@ -37,15 +37,24 @@ stages:
           scriptType: bash
           scriptLocation: inlineScript
           inlineScript: |
-            echo "Logging into ACR..."
+            echo "Enable Docker Buildx and set platform..."
+            docker buildx create --name buildx-builder --use || docker buildx use buildx-builder
+
+            echo "Login to ACR..."
             az acr login --name $(acrName)
 
-            echo "Building and pushing service-a..."
-            docker buildx create --use
-            docker buildx build --platform linux/amd64 -t $(acrName).azurecr.io/service-a:$(imageTag) ./microservices/service-a --push
+            echo "Build and push service-a for linux/amd64..."
+            docker buildx build --platform linux/amd64 \
+              -t $(acrName).azurecr.io/service-a:$(imageTag) \
+              ./microservices/service-a \
+              --push
 
-            echo "Building and pushing service-b..."
-            docker buildx build --platform linux/amd64 -t $(acrName).azurecr.io/service-b:$(imageTag) ./microservices/service-b --push
+            echo "Build and push service-b for linux/amd64..."
+            docker buildx build --platform linux/amd64 \
+              -t $(acrName).azurecr.io/service-b:$(imageTag) \
+              ./microservices/service-b \
+              --push
+
 # Azure DevOps build pipeline
 
 - stage: Deploy
