@@ -30,30 +30,43 @@ stages:
   jobs:
     - job: BuildAndPushImages
       steps:
-      - task: AzureCLI@2
-        displayName: 'Build and Push Docker Images'
+      
+
+      - task: Docker@2
+        displayName: 'Build and Push Docker Image'
         inputs:
-          azureSubscription: $(azureSubscription)
-          scriptType: bash
-          scriptLocation: inlineScript
-          inlineScript: |
-            echo "Enable Docker Buildx and set platform..."
-            docker buildx create --name buildx-builder --use || docker buildx use buildx-builder
+          containerRegistry: 'hellobhai'  # Service connection name
+          repository: $(ACR_NAME)/service-a  # Replace with your image name
+          command: 'buildAndPush'
+          dockerfile: 'microservices/service-a/Dockerfile'  # Path to your Dockerfile
+          tags: $(IMAGE_TAG)
 
-            echo "Login to ACR..."
-            az acr login --name $(acrName)
+ 
 
-            echo "Build and push service-a for linux/amd64..."
-            docker buildx build --platform linux/amd64 \
-              -t $(acrName).azurecr.io/service-a:$(imageTag) \
-              ./microservices/service-a \
-              --push
+      # - task: AzureCLI@2
+      #   displayName: 'Build and Push Docker Images'
+      #   inputs:
+      #     azureSubscription: $(azureSubscription)
+      #     scriptType: bash
+      #     scriptLocation: inlineScript
+      #     inlineScript: |
+      #       echo "Enable Docker Buildx and set platform..."
+      #       docker buildx create --name buildx-builder --use || docker buildx use buildx-builder
 
-            echo "Build and push service-b for linux/amd64..."
-            docker buildx build --platform linux/amd64 \
-              -t $(acrName).azurecr.io/service-b:$(imageTag) \
-              ./microservices/service-b \
-              --push
+      #       echo "Login to ACR..."
+      #       az acr login --name $(acrName)
+
+      #       echo "Build and push service-a for linux/amd64..."
+      #       docker buildx build --platform linux/amd64 \
+      #         -t $(acrName).azurecr.io/service-a:$(imageTag) \
+      #         ./microservices/service-a \
+      #         --push
+
+      #       echo "Build and push service-b for linux/amd64..."
+      #       docker buildx build --platform linux/amd64 \
+      #         -t $(acrName).azurecr.io/service-b:$(imageTag) \
+      #         ./microservices/service-b \
+      #         --push
 
 # Azure DevOps build pipeline
 
