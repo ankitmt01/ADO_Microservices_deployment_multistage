@@ -20,6 +20,17 @@ stages:
     - job: terraform
       displayName: 'Run Terraform to Provision Infra'
       steps:
+       
+        - task: AzureCLI@2
+          displayName: 'Login to Azure'
+          inputs:
+            azureSubscription: $(azureSubscription)
+            scriptType: 'bash'
+            scriptLocation: 'inlineScript'
+            inlineScript: |
+              az login --service-principal -u '3f48d50e-1ebe-487b-ba40-11430c82cb6c' -p 'Ggo8Q~YGCqD3dkbnQ0pkYo1D8hyxtDJqVzEI4aoM' --tenant '0507a2e4-fc9c-4729-befd-d2bf50bcd2d8'
+            
+
         - task: AzureCLI@2
           inputs:
             azureSubscription: $(azureSubscription)
