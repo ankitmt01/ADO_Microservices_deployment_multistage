@@ -11,7 +11,7 @@ parameters:
       - prod
 
 variables:
-  azureSubscription: 'terraform-devops'  # Service connection name
+  azureSubscriptionEndpoint: 'terraform-devops'  # This should be the name of the service connection
   resourceGroup: 'rg-$(environment)'  # Dynamically refers to resource group like rg-dev, rg-preprod, etc.
   aksCluster: 'hellosdev'  # Ensure this matches the actual AKS cluster name
   manifestsPath: 'manifests/$(environment)'  # Path to the manifests directory for the environment
@@ -32,7 +32,7 @@ stages:
             displayName: 'Create Namespace'
             inputs:
               connectionType: 'Azure Resource Manager'
-              azureSubscription: $(azureSubscription)
+              azureSubscriptionEndpoint: $(azureSubscriptionEndpoint)  # Use the service connection here
               azureResourceGroup: $(resourceGroup)
               kubernetesCluster: $(aksCluster)
               namespace: $(namespace)  # Use the correct namespace here
@@ -44,7 +44,7 @@ stages:
             displayName: 'Deploy Service A'
             inputs:
               connectionType: 'Azure Resource Manager'
-              azureSubscription: $(azureSubscription)
+              azureSubscriptionEndpoint: $(azureSubscriptionEndpoint)  # Use the service connection here
               azureResourceGroup: $(resourceGroup)
               kubernetesCluster: $(aksCluster)
               namespace: $(namespace)
@@ -58,7 +58,7 @@ stages:
             displayName: 'Deploy Service B'
             inputs:
               connectionType: 'Azure Resource Manager'
-              azureSubscription: $(azureSubscription)
+              azureSubscriptionEndpoint: $(azureSubscriptionEndpoint)  # Use the service connection here
               azureResourceGroup: $(resourceGroup)
               kubernetesCluster: $(aksCluster)
               namespace: $(namespace)
