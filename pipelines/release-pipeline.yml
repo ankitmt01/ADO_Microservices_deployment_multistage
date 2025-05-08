@@ -17,6 +17,7 @@ variables:
   aksCluster: 'hellosdev'  # Ensure this matches the actual AKS cluster name
   manifestsPath: 'manifests/${{ parameters.environment }}'  # Path to the manifests directory for the environment
   namespace: ${{ parameters.environment }}  # Reference the parameter value here
+  IMAGE_TAG: $(Build.BuildId) 
 
 pool:
   name: hello  # Ensure this matches your agent pool name
