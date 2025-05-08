@@ -16,7 +16,7 @@ spec:
         - name: acr-auth  # Name of the secret created for ACR
       containers:
         - name: service-a
-          image: devacs8795478.azurecr.io/service-a:__IMAGE_TAG__
+          image: devacs8795478.azurecr.io/service-a:${IMAGE_TAG}
           ports:
             - containerPort: 5000
 
