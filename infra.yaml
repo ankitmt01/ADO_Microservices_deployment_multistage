@@ -28,7 +28,7 @@ stages:
             workingDirectory: '$(Build.SourcesDirectory)/infrastructure'
             inlineScript: |
               echo "🔧 Initializing Terraform..."
-              terraform init
+              terraform init -reconfigure
 
               echo "📦 Validating Terraform..."
               terraform validate
