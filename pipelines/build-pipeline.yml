@@ -31,28 +31,30 @@ stages:
     - job: BuildAndPushImages
       steps:
       - task: AzureCLI@2
-        displayName: 'Build and Push Docker Images with Buildx'
+        displayName: 'Build and Push Multi-Arch Images to ACR'
         inputs:
           azureSubscription: $(azureSubscription)
           scriptType: bash
           scriptLocation: inlineScript
           inlineScript: |
-            echo "Logging into ACR..."
+            echo "🔐 Logging into ACR..."
             az acr login --name $(acrName)
 
-            echo "Setting up buildx for multi-platform support..."
-            docker buildx create --use --name mybuilder || echo "Builder already exists"
-            docker buildx use mybuilder
+            echo "🧹 Remove existing builder (if any)..."
+            docker buildx rm mybuilder || true
+
+            echo "🔧 Creating and using new buildx builder..."
+            docker buildx create --use --name mybuilder
             docker buildx inspect mybuilder --bootstrap
 
-            echo "Building and pushing service-a..."
+            echo "🐳 Building and pushing service-a image..."
             docker buildx build \
               --platform linux/amd64 \
               -t $(acrName).azurecr.io/service-a:$(imageTag) \
               ./microservices/service-a \
               --push
 
-            echo "Building and pushing service-b..."
+            echo "🐳 Building and pushing service-b image..."
             docker buildx build \
               --platform linux/amd64 \
               -t $(acrName).azurecr.io/service-b:$(imageTag) \
