@@ -41,7 +41,12 @@ stages:
               useConfigurationFile: true
               configuration: $(manifestsPath)/namespace.yaml
 
-
+          - script: |
+              echo "=== Current Directory ==="
+              pwd
+              echo "=== Directory Tree ==="
+              ls -R
+            displayName: 'Debug: Check Directory Tree'
 
           - task: Kubernetes@1
             displayName: 'Deploy Service B'
