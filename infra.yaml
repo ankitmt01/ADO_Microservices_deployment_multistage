@@ -5,57 +5,55 @@ trigger:
 
 variables:
   azureSubscription: 'terraform-devops'  # Service connection name
-  resourceGroupName: 'rg-$(Build.Environment)'  # Dynamic RG based on environment
-  location: 'East US'  # Define your region
+  environment: 'dev'                     # You can change this to preprod/prod
+  tfvarsFile: '$(environment).tfvars'
+  resourceGroupName: 'rg-$(environment)'
+  location: 'East US'
 
 pool:
   name: 'hello'
 
 stages:
-- stage: Terraform_Init_And_Apply
-  displayName: 'Initialize and Apply Terraform Infrastructure'
+- stage: Terraform_Init_Apply
+  displayName: 'Terraform Init & Apply'
   jobs:
     - job: terraform
-      displayName: 'Run Terraform'
+      displayName: 'Run Terraform to Provision Infra'
       steps:
-        - task: UseTerraform@0
+        - task: AzureCLI@2
           inputs:
-            provider: 'azurerm'
-            command: 'init'
+            azureSubscription: $(azureSubscription)
+            scriptType: bash
+            scriptLocation: inlineScript
             workingDirectory: '$(Build.SourcesDirectory)/infrastructure'
-        
-        - task: UseTerraform@0
-          inputs:
-            provider: 'azurerm'
-            command: 'plan'
-            workingDirectory: '$(Build.SourcesDirectory)/infrastructure'
-            environmentServiceNameAzureRM: $(azureSubscription)
-            vars: |
-              resource_group_name=$(resourceGroupName)
-              location=$(location)
-            # Optional: You can specify other Terraform variable values here
+            inlineScript: |
+              echo "🔧 Initializing Terraform..."
+              terraform init
 
-        - task: UseTerraform@0
-          inputs:
-            provider: 'azurerm'
-            command: 'apply'
-            workingDirectory: '$(Build.SourcesDirectory)/infrastructure'
-            environmentServiceNameAzureRM: $(azureSubscription)
-            vars: |
-              resource_group_name=$(resourceGroupName)
-              location=$(location)
-            # Optional: You can specify other Terraform variable values here
-            additionalArguments: '-auto-approve'
+              echo "📦 Validating Terraform..."
+              terraform validate
 
-- stage: Outputs
-  displayName: 'Outputs for AKS, ACR, Key Vault'
+              echo "🧠 Planning Terraform changes..."
+              terraform plan -var-file=$(tfvarsFile)
+
+              echo "🚀 Applying Terraform..."
+              terraform apply -auto-approve -var-file=$(tfvarsFile)
+
+- stage: Output_Stage
+  displayName: 'Terraform Outputs'
+  dependsOn: Terraform_Init_Apply
   jobs:
     - job: capture_outputs
-      displayName: 'Capture Terraform Outputs'
+      displayName: 'Extract Terraform Outputs'
       steps:
-        - script: |
-            echo "##vso[task.setvariable variable=aks_name]$(terraform output -raw aks_name)"
-            echo "##vso[task.setvariable variable=acr_name]$(terraform output -raw acr_name)"
-            echo "##vso[task.setvariable variable=keyvault_name]$(terraform output -raw keyvault_name)"
-          displayName: 'Capture AKS, ACR, KeyVault Output'
-
+        - task: AzureCLI@2
+          inputs:
+            azureSubscription: $(azureSubscription)
+            scriptType: bash
+            scriptLocation: inlineScript
+            workingDirectory: '$(Build.SourcesDirectory)/infrastructure'
+            inlineScript: |
+              echo "🪄 Capturing outputs..."
+              echo "##vso[task.setvariable variable=aks_name]$(terraform output -raw aks_name)"
+              echo "##vso[task.setvariable variable=acr_name]$(terraform output -raw acr_name)"
+              echo "##vso[task.setvariable variable=keyvault_name]$(terraform output -raw keyvault_name)"
