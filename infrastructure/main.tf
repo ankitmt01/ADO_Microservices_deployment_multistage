@@ -24,7 +24,7 @@ module "acr" {
 
 module "aks" {
   source     = "./aks"
-  [azurerm_resource_group.rg]
+  depends_on = [azurerm_resource_group.rg]
   resource_group_name = var.resource_group_name
   location            = var.location
   aks_name   = var.aks_name
