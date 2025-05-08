@@ -41,8 +41,10 @@ stages:
               useConfigurationFile: true
               configuration: $(manifestsPath)/namespace.yaml
 
+
+
           - task: Kubernetes@1
-            displayName: 'Deploy Service A'
+            displayName: 'Deploy Service B'
             inputs:
               connectionType: 'Azure Resource Manager'
               azureSubscriptionEndpoint: $(azureSubscriptionEndpoint)
@@ -52,11 +54,13 @@ stages:
               command: apply
               useConfigurationFile: true
               configuration: |
-                ${{ variables.manifestsPath }}/service-a/deployment.yaml
-                ${{ variables.manifestsPath }}/service-a/service.yaml
+                $(manifestsPath)/service-b/deployment.yaml
+                $(manifestsPath)/service-b/service.yaml
+
+
 
           - task: Kubernetes@1
-            displayName: 'Deploy Service B'
+            displayName: 'Deploy Service A'
             inputs:
               connectionType: 'Azure Resource Manager'
               azureSubscriptionEndpoint: $(azureSubscriptionEndpoint)
