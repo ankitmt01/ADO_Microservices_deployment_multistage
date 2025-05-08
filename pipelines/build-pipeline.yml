@@ -31,16 +31,19 @@ stages:
     - job: BuildAndPushImages
       steps:
       
+      - task: Docker@2
+        inputs:
+          containerRegistry: 'hellobhai'
+          repository: 'service-a'
+          command: 'buildAndPush'
+          Dockerfile: 'microservices/service-a/Dockerfile'
 
       - task: Docker@2
-        displayName: 'Build and Push Docker Image'
         inputs:
-          containerRegistry: 'hellobhai'  # Service connection name
-          repository: $(ACR_NAME)/service-a  # Replace with your image name
+          containerRegistry: 'hellobhai'
+          repository: 'service-b'
           command: 'buildAndPush'
-          dockerfile: 'microservices/service-a/Dockerfile'  # Path to your Dockerfile
-          tags: $(IMAGE_TAG)
-
+          Dockerfile: 'microservices/service-b/Dockerfile'
  
 
       # - task: AzureCLI@2
