@@ -6,7 +6,7 @@ aks_name   = "hellosdev"
 dns_prefix = "hell-dev"
 node_count = 1
 vm_size    = "Standard_D2ps_v6"
-keyvault_name = "secretvalues"
+keyvault_name = "secretvalues425465435"
 tenant_id = "0507a2e4-fc9c-4729-befd-d2bf50bcd2d8"
 
 subnet_name      = "hello"
