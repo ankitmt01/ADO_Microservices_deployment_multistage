@@ -1,9 +1,26 @@
 trigger: none
 
+parameters:
+  - name: environment
+    displayName: 'Select environment'
+    type: string
+    default: 'dev'
+    values:
+      - dev
+      - preprod
+      - prod
+
+
 variables:
   azureSubscription: 'terraform-devops'
   acrName: 'devacs8795478'
   imageTag: '$(Build.BuildId)'
+  azureSubscriptionEndpoint: 'terraform-devops'  # This should be the name of the service connection
+  resourceGroup: 'rg-${{ parameters.environment }}'  # Dynamically refers to resource group like rg-dev, rg-preprod, etc.
+  aksCluster: 'hellosdev'  # Ensure this matches the actual AKS cluster name
+  manifestsPath: 'manifests/${{ parameters.environment }}'  # Path to the manifests directory for the environment
+  namespace: ${{ parameters.environment }}  # Reference the parameter value here
+  IMAGE_TAG: $(Build.BuildId) 
 
 pool:
   name: hello
@@ -30,3 +47,115 @@ stages:
               docker build -t $(acrName).azurecr.io/service-b:$(imageTag) ./microservices/service-b
               docker push $(acrName).azurecr.io/service-b:$(imageTag)
 # Azure DevOps build pipeline
+
+- stage: Deploy
+  displayName: Deploy to ${{ parameters.environment }}
+  jobs:
+    - job: DeployToAKS
+      displayName: Deploy Microservices to AKS
+      steps:
+
+        - task: Kubernetes@1
+          displayName: 'Create Namespace'
+          inputs:
+            connectionType: 'Azure Resource Manager'
+            azureSubscriptionEndpoint: $(azureSubscriptionEndpoint)
+            azureResourceGroup: $(resourceGroup)  # Dynamically replaced with environment value
+            kubernetesCluster: $(aksCluster)
+            namespace: $(namespace)
+            command: apply
+            useConfigurationFile: true
+            configuration: $(manifestsPath)/namespace.yaml
+
+        - script: |
+            echo "=== Current Directory ==="
+            pwd
+            echo "=== Directory Tree ==="
+            ls -R
+            echo "Resolved path: $(manifestsPath)/service-b/deployment.yaml"
+          displayName: 'Debug: Check Directory Tree'
+        
+        
+
+        - task: AzureCLI@2
+          displayName: 'Get AKS Credentials'
+          inputs:
+            azureSubscription: $(azureSubscriptionEndpoint)
+            scriptType: bash
+            scriptLocation: inlineScript
+            inlineScript: |
+              # Get AKS credentials for kubectl
+              az aks get-credentials --resource-group $(resourceGroup) --name $(aksCluster)
+
+
+        # - task: AzureCLI@2
+        #   displayName: 'Create ACR Secret in Kubernetes'
+        #   inputs:
+        #     azureSubscription: $(azureSubscriptionEndpoint)
+        #     scriptType: bash
+        #     scriptLocation: inlineScript
+        #     inlineScript: |
+        #       kubectl create secret docker-registry acr-auth \
+        #         --docker-server=devacs8795478.azurecr.io \
+        #         --docker-username=devacs8795478 \
+        #         --docker-password=GjehVK4WLMqXueJYdJy/SaImYpOyUmVDOn/43JK5q8+ACRB6LItt \
+        #         -n $(namespace)
+      
+
+        - task: Bash@3
+          displayName: 'Replace ${IMAGE_TAG} with actual Build ID'
+          inputs:
+            targetType: 'inline'
+            script: |
+              echo "Replacing \${IMAGE_TAG} with $(Build.BuildId) in deployment files..."
+              find $(manifestsPath) -name "deployment.yaml" -exec sed -i "s|\${IMAGE_TAG}|$(Build.BuildId)|g" {} \;
+
+        - task: Kubernetes@1
+          displayName: 'Deploy Deployment B'
+          inputs:
+            connectionType: 'Azure Resource Manager'
+            azureSubscriptionEndpoint: $(azureSubscriptionEndpoint)
+            azureResourceGroup: $(resourceGroup)
+            kubernetesCluster: $(aksCluster)
+            namespace: $(namespace)
+            command: apply
+            useConfigurationFile: true
+            configuration: $(manifestsPath)/service-b/deployment.yaml
+
+        - task: Kubernetes@1
+          displayName: 'Deploy Service B'
+          inputs:
+            connectionType: 'Azure Resource Manager'
+            azureSubscriptionEndpoint: $(azureSubscriptionEndpoint)
+            azureResourceGroup: $(resourceGroup)
+            kubernetesCluster: $(aksCluster)
+            namespace: $(namespace)
+            command: apply
+            useConfigurationFile: true
+            configuration: $(manifestsPath)/service-b/service.yaml
+
+        - task: Kubernetes@1
+          displayName: 'Deploy Deployment A'
+          inputs:
+            connectionType: 'Azure Resource Manager'
+            azureSubscriptionEndpoint: $(azureSubscriptionEndpoint)
+            azureResourceGroup: $(resourceGroup)
+            kubernetesCluster: $(aksCluster)
+            namespace: $(namespace)
+            command: apply
+            useConfigurationFile: true
+            configuration: $(manifestsPath)/service-a/deployment.yaml
+
+        - task: Kubernetes@1
+          displayName: 'Deploy Service A'
+          inputs:
+            connectionType: 'Azure Resource Manager'
+            azureSubscriptionEndpoint: $(azureSubscriptionEndpoint)
+            azureResourceGroup: $(resourceGroup)
+            kubernetesCluster: $(aksCluster)
+            namespace: $(namespace)
+            command: apply
+            useConfigurationFile: true
+            configuration: $(manifestsPath)/service-a/service.yaml
+
+
