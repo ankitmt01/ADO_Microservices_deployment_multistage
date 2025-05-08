@@ -31,6 +31,7 @@ stages:
     - job: BuildAndPushImages
       steps:
       - task: AzureCLI@2
+        displayName: 'Build and Push Docker Images with Buildx'
         inputs:
           azureSubscription: $(azureSubscription)
           scriptType: bash
@@ -39,15 +40,24 @@ stages:
             echo "Logging into ACR..."
             az acr login --name $(acrName)
 
-            echo "Building and pushing service-a..."
-            docker buildx create --use --name mybuilder || true
+            echo "Setting up buildx for multi-platform support..."
+            docker buildx create --use --name mybuilder || echo "Builder already exists"
             docker buildx use mybuilder
             docker buildx inspect mybuilder --bootstrap
 
-            docker buildx build --platform linux/amd64 -t $(acrName).azurecr.io/service-a:$(imageTag) ./microservices/service-a --push
+            echo "Building and pushing service-a..."
+            docker buildx build \
+              --platform linux/amd64 \
+              -t $(acrName).azurecr.io/service-a:$(imageTag) \
+              ./microservices/service-a \
+              --push
 
             echo "Building and pushing service-b..."
-            docker buildx build --platform linux/amd64 -t $(acrName).azurecr.io/service-b:$(imageTag) ./microservices/service-b --push
+            docker buildx build \
+              --platform linux/amd64 \
+              -t $(acrName).azurecr.io/service-b:$(imageTag) \
+              ./microservices/service-b \
+              --push
 # Azure DevOps build pipeline
 
 - stage: Deploy
