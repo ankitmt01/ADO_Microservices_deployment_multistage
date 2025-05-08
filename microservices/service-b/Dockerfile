@@ -1,12 +1,13 @@
-FROM python:3.9-slim
+FROM golang:1.21 as builder
 
 WORKDIR /app
+COPY main.go .
+RUN go build -o app .
 
-COPY app.py .
+FROM debian:bullseye-slim
+WORKDIR /app
+COPY --from=builder /app/app .
 
-RUN pip install flask
+EXPOSE 8080
 
-EXPOSE 80
-
-CMD ["python3", "app.py"]
-# Dockerfile for service-b
+CMD ["./app"]
