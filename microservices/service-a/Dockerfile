@@ -1,12 +1,13 @@
-FROM python:3.9-slim
+FROM node:18-slim
 
 WORKDIR /app
 
-COPY app.py .
+COPY package*.json ./
 
-RUN pip install flask
+RUN npm install
 
-EXPOSE 80
+COPY . .
 
-CMD ["python3", "app.py"]
-# Dockerfile for service-a
+EXPOSE 3000
+
+CMD ["npm", "start"]
