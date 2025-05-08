@@ -11,11 +11,11 @@ parameters:
       - prod
 
 variables:
-  azureSubscription: 'terraform-devops'
-  resourceGroup: 'rg-$(environment)'
-  aksCluster: 'hellosdev'
-  manifestsPath: 'manifests/$(environment)'
-  namespace: ${{ parameters.environment }}
+  azureSubscription: 'terraform-devops'  # Service connection name
+  resourceGroup: 'rg-$(environment)'  # Dynamically refers to resource group like rg-dev, rg-preprod, etc.
+  aksCluster: 'hellosdev'  # Ensure this matches the actual AKS cluster name
+  manifestsPath: 'manifests/$(environment)'  # Path to the manifests directory for the environment
+  namespace: ${{ parameters.environment }}  # Sets the namespace dynamically
 
 pool:
   name: hello
@@ -32,10 +32,10 @@ stages:
             displayName: 'Create Namespace'
             inputs:
               connectionType: 'Azure Resource Manager'
-              azureSubscriptionEndpoint: $(azureSubscription)
+              azureSubscription: $(azureSubscription)
               azureResourceGroup: $(resourceGroup)
               kubernetesCluster: $(aksCluster)
-              namespace: default
+              namespace: $(namespace)  # Use the correct namespace here
               command: apply
               useConfigurationFile: true
               configuration: $(manifestsPath)/namespace.yaml
@@ -44,7 +44,7 @@ stages:
             displayName: 'Deploy Service A'
             inputs:
               connectionType: 'Azure Resource Manager'
-              azureSubscriptionEndpoint: $(azureSubscription)
+              azureSubscription: $(azureSubscription)
               azureResourceGroup: $(resourceGroup)
               kubernetesCluster: $(aksCluster)
               namespace: $(namespace)
@@ -58,7 +58,7 @@ stages:
             displayName: 'Deploy Service B'
             inputs:
               connectionType: 'Azure Resource Manager'
-              azureSubscriptionEndpoint: $(azureSubscription)
+              azureSubscription: $(azureSubscription)
               azureResourceGroup: $(resourceGroup)
               kubernetesCluster: $(aksCluster)
               namespace: $(namespace)
@@ -67,4 +67,3 @@ stages:
               configuration: |
                 $(manifestsPath)/service-b/deployment.yaml
                 $(manifestsPath)/service-b/service.yaml
-
