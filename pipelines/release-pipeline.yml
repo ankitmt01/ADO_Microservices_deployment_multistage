@@ -52,8 +52,8 @@ stages:
               command: apply
               useConfigurationFile: true
               configuration: |
-                $(manifestsPath)/service-a/deployment.yaml
-                $(manifestsPath)/service-a/service.yaml
+                ${{ variables.manifestsPath }}/service-a/deployment.yaml
+                ${{ variables.manifestsPath }}/service-a/service.yaml
 
           - task: Kubernetes@1
             displayName: 'Deploy Service B'
