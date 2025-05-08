@@ -46,7 +46,11 @@ stages:
               pwd
               echo "=== Directory Tree ==="
               ls -R
+              echo "Resolved path: $(manifestsPath)/service-b/deployment.yaml"
             displayName: 'Debug: Check Directory Tree'
+          
+        
+
 
           - task: Kubernetes@1
             displayName: 'Deploy Service B'
@@ -58,7 +62,7 @@ stages:
               namespace: $(namespace)
               command: apply
               useConfigurationFile: true
-              configuration: |
+              configuration: >
                 $(manifestsPath)/service-b/deployment.yaml
                 $(manifestsPath)/service-b/service.yaml
 
