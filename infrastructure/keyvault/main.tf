@@ -1,10 +1,16 @@
-resource "azurerm_key_vault" "kv" {
+resource "azurerm_key_vault" "keyvault" {
   name                        = var.keyvault_name
   location                    = var.location
   resource_group_name         = var.resource_group_name
   tenant_id                   = var.tenant_id
-  sku_name                    = "standard"
-  soft_delete_enabled         = true
-  purge_protection_enabled    = false
-  enable_rbac_authorization   = true
-}// Key Vault Terraform code here
+  sku_name                    = "standard"  # You can change to "premium" if needed
+  purge_protection_enabled    = true
+}
+
+
+
+output "keyvault_name" {
+  value = azurerm_key_vault.keyvault.name
+}
+
+// Key Vault Terraform code here

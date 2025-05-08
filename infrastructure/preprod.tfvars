@@ -1,3 +1,13 @@
 resource_group_name = "rg-preprod"
 location            = "East US"
-// Preprod environment variables
+acr_name            = "preprodacs"
+aks_name            = "hellosdev"  # Same cluster as dev (no changes)
+dns_prefix          = "hell-preprod"
+node_count          = 1    # Same as dev (one node pool for all)
+vm_size             = "Standard_D2ps_v6"
+keyvault_name       = "preprod-keyvault"
+subnet_name         = "preprod-subnet"
+address_space       = ["10.1.0.0/16"]
+subnet_prefixes     = ["10.1.1.0/24"]
+vnet_name           = "preprod-vnet"
+tenant_id = "0507a2e4-fc9c-4729-befd-d2bf50bcd2d8"

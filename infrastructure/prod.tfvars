@@ -1,3 +1,13 @@
 resource_group_name = "rg-prod"
 location            = "East US"
-// Prod environment variables
+acr_name            = "prodacs"
+aks_name            = "hellosdev"  # Same cluster as dev (no changes)
+dns_prefix          = "hell-prod"
+node_count          = 1    # Same as dev (one node pool for all)
+vm_size             = "Standard_D2ps_v6"
+keyvault_name       = "prod-keyvault"
+subnet_name         = "prod-subnet"
+address_space       = ["10.2.0.0/16"]
+subnet_prefixes     = ["10.2.1.0/24"]
+vnet_name           = "prod-vnet"
+tenant_id = "0507a2e4-fc9c-4729-befd-d2bf50bcd2d8"

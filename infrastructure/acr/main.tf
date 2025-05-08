@@ -4,4 +4,11 @@ resource "azurerm_container_registry" "acr" {
   location            = var.location
   sku                 = "Basic"
   admin_enabled       = true
-}// ACR Terraform code here
+}
+
+output "acr_name" {
+  value = azurerm_container_registry.acr.name
+}
+
+
+// ACR Terraform code here

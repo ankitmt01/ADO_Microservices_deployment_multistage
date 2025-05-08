@@ -1,3 +1,3 @@
 output "keyvault_uri" {
-  value = azurerm_key_vault.kv.vault_uri
+  value = azurerm_key_vault.keyvault.vault_uri  # Corrected reference
 }// Key Vault outputs here
