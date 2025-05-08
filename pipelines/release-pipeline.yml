@@ -63,18 +63,18 @@ stages:
                 az aks get-credentials --resource-group $(resourceGroup) --name $(aksCluster)
 
 
-          - task: AzureCLI@2
-            displayName: 'Create ACR Secret in Kubernetes'
-            inputs:
-              azureSubscription: $(azureSubscriptionEndpoint)
-              scriptType: bash
-              scriptLocation: inlineScript
-              inlineScript: |
-                kubectl create secret docker-registry acr-auth \
-                  --docker-server=devacs8795478.azurecr.io \
-                  --docker-username=devacs8795478 \
-                  --docker-password=GjehVK4WLMqXueJYdJy/SaImYpOyUmVDOn/43JK5q8+ACRB6LItt \
-                  -n $(namespace)
+          # - task: AzureCLI@2
+          #   displayName: 'Create ACR Secret in Kubernetes'
+          #   inputs:
+          #     azureSubscription: $(azureSubscriptionEndpoint)
+          #     scriptType: bash
+          #     scriptLocation: inlineScript
+          #     inlineScript: |
+          #       kubectl create secret docker-registry acr-auth \
+          #         --docker-server=devacs8795478.azurecr.io \
+          #         --docker-username=devacs8795478 \
+          #         --docker-password=GjehVK4WLMqXueJYdJy/SaImYpOyUmVDOn/43JK5q8+ACRB6LItt \
+          #         -n $(namespace)
         
 
           - task: Bash@3
