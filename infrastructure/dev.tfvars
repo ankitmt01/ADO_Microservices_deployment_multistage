@@ -1,6 +1,6 @@
 resource_group_name = "rg-dev"
 location            = "East US"
-acr_name = "devacs"
+acr_name = "devacs8795478"
 
 aks_name   = "hellosdev"
 dns_prefix = "hell-dev"
