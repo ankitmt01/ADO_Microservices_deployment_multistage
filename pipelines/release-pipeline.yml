@@ -1,1 +1,70 @@
-# Azure DevOps release pipeline
+trigger: none
+
+parameters:
+  - name: environment
+    displayName: 'Select environment'
+    type: string
+    default: 'dev'
+    values:
+      - dev
+      - preprod
+      - prod
+
+variables:
+  azureSubscription: 'terraform-devops'
+  resourceGroup: 'rg-$(environment)'
+  aksCluster: 'hellosdev'
+  manifestsPath: 'manifests/$(environment)'
+  namespace: ${{ parameters.environment }}
+
+pool:
+  name: hello
+
+stages:
+  - stage: Deploy
+    displayName: Deploy to ${{ parameters.environment }}
+    jobs:
+      - job: DeployToAKS
+        displayName: Deploy Microservices to AKS
+        steps:
+
+          - task: Kubernetes@1
+            displayName: 'Create Namespace'
+            inputs:
+              connectionType: 'Azure Resource Manager'
+              azureSubscriptionEndpoint: $(azureSubscription)
+              azureResourceGroup: $(resourceGroup)
+              kubernetesCluster: $(aksCluster)
+              namespace: default
+              command: apply
+              useConfigurationFile: true
+              configuration: $(manifestsPath)/namespace.yaml
+
+          - task: Kubernetes@1
+            displayName: 'Deploy Service A'
+            inputs:
+              connectionType: 'Azure Resource Manager'
+              azureSubscriptionEndpoint: $(azureSubscription)
+              azureResourceGroup: $(resourceGroup)
+              kubernetesCluster: $(aksCluster)
+              namespace: $(namespace)
+              command: apply
+              useConfigurationFile: true
+              configuration: |
+                $(manifestsPath)/service-a/deployment.yaml
+                $(manifestsPath)/service-a/service.yaml
+
+          - task: Kubernetes@1
+            displayName: 'Deploy Service B'
+            inputs:
+              connectionType: 'Azure Resource Manager'
+              azureSubscriptionEndpoint: $(azureSubscription)
+              azureResourceGroup: $(resourceGroup)
+              kubernetesCluster: $(aksCluster)
+              namespace: $(namespace)
+              command: apply
+              useConfigurationFile: true
+              configuration: |
+                $(manifestsPath)/service-b/deployment.yaml
+                $(manifestsPath)/service-b/service.yaml
+

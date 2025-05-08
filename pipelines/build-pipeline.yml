@@ -1,1 +1,35 @@
+trigger:
+  branches:
+    include:
+      - main
+
+variables:
+  azureSubscription: 'terraform-devops'
+  acrName: 'devacs8795478'
+  imageTag: '$(Build.BuildId)'
+
+pool:
+  name: hello
+
+stages:
+- stage: BuildAndPush
+  jobs:
+    - job: BuildAndPushImages
+      steps:
+        - task: AzureCLI@2
+          inputs:
+            azureSubscription: $(azureSubscription)
+            scriptType: bash
+            scriptLocation: inlineScript
+            inlineScript: |
+              echo "Logging into ACR..."
+              az acr login --name $(acrName)
+
+              echo "Building and pushing service-a..."
+              docker build -t $(acrName).azurecr.io/service-a:$(imageTag) ./microservices/service-a
+              docker push $(acrName).azurecr.io/service-a:$(imageTag)
+
+              echo "Building and pushing service-b..."
+              docker build -t $(acrName).azurecr.io/service-b:$(imageTag) ./microservices/service-b
+              docker push $(acrName).azurecr.io/service-b:$(imageTag)
 # Azure DevOps build pipeline
