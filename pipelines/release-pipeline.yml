@@ -77,59 +77,120 @@ stages:
                   -n $(namespace)
         
 
+          - task: Bash@3
+            displayName: 'Replace ${IMAGE_TAG} with actual Build ID'
+            inputs:
+              targetType: 'inline'
+              script: |
+                echo "Replacing \${IMAGE_TAG} with $(Build.BuildId) in deployment files..."
+                find $(manifestsPath) -name "deployment.yaml" -exec sed -i "s|\${IMAGE_TAG}|$(Build.BuildId)|g" {} \;
 
           - task: Kubernetes@1
             displayName: 'Deploy Deployment B'
             inputs:
               connectionType: 'Azure Resource Manager'
               azureSubscriptionEndpoint: $(azureSubscriptionEndpoint)
-              azureResourceGroup: $(resourceGroup)  # Dynamically replaced with environment value
+              azureResourceGroup: $(resourceGroup)
               kubernetesCluster: $(aksCluster)
               namespace: $(namespace)
               command: apply
               useConfigurationFile: true
-              configuration: >
-                $(manifestsPath)/service-b/deployment.yaml
-            
+              configuration: $(manifestsPath)/service-b/deployment.yaml
 
           - task: Kubernetes@1
             displayName: 'Deploy Service B'
             inputs:
               connectionType: 'Azure Resource Manager'
               azureSubscriptionEndpoint: $(azureSubscriptionEndpoint)
-              azureResourceGroup: $(resourceGroup)  # Dynamically replaced with environment value
+              azureResourceGroup: $(resourceGroup)
               kubernetesCluster: $(aksCluster)
               namespace: $(namespace)
               command: apply
               useConfigurationFile: true
-              configuration: >
-                $(manifestsPath)/service-b/service.yaml
-
-
+              configuration: $(manifestsPath)/service-b/service.yaml
 
           - task: Kubernetes@1
             displayName: 'Deploy Deployment A'
             inputs:
               connectionType: 'Azure Resource Manager'
               azureSubscriptionEndpoint: $(azureSubscriptionEndpoint)
-              azureResourceGroup: $(resourceGroup)  # Dynamically replaced with environment value
+              azureResourceGroup: $(resourceGroup)
               kubernetesCluster: $(aksCluster)
               namespace: $(namespace)
               command: apply
               useConfigurationFile: true
-              configuration: |
-                $(manifestsPath)/service-b/deployment.yaml
-
+              configuration: $(manifestsPath)/service-a/deployment.yaml
 
           - task: Kubernetes@1
             displayName: 'Deploy Service A'
             inputs:
               connectionType: 'Azure Resource Manager'
               azureSubscriptionEndpoint: $(azureSubscriptionEndpoint)
-              azureResourceGroup: $(resourceGroup)  # Dynamically replaced with environment value
+              azureResourceGroup: $(resourceGroup)
               kubernetesCluster: $(aksCluster)
               namespace: $(namespace)
               command: apply
               useConfigurationFile: true
-              configuration: |
-                $(manifestsPath)/service-b/service.yaml
+              configuration: $(manifestsPath)/service-a/service.yaml
+
+
+
+
+
+
+
+          # - task: Kubernetes@1
+          #   displayName: 'Deploy Deployment B'
+          #   inputs:
+          #     connectionType: 'Azure Resource Manager'
+          #     azureSubscriptionEndpoint: $(azureSubscriptionEndpoint)
+          #     azureResourceGroup: $(resourceGroup)  # Dynamically replaced with environment value
+          #     kubernetesCluster: $(aksCluster)
+          #     namespace: $(namespace)
+          #     command: apply
+          #     useConfigurationFile: true
+          #     configuration: >
+          #       $(manifestsPath)/service-b/deployment.yaml
+            
+
+          # - task: Kubernetes@1
+          #   displayName: 'Deploy Service B'
+          #   inputs:
+          #     connectionType: 'Azure Resource Manager'
+          #     azureSubscriptionEndpoint: $(azureSubscriptionEndpoint)
+          #     azureResourceGroup: $(resourceGroup)  # Dynamically replaced with environment value
+          #     kubernetesCluster: $(aksCluster)
+          #     namespace: $(namespace)
+          #     command: apply
+          #     useConfigurationFile: true
+          #     configuration: >
+          #       $(manifestsPath)/service-b/service.yaml
+
+
+
+          # - task: Kubernetes@1
+          #   displayName: 'Deploy Deployment A'
+          #   inputs:
+          #     connectionType: 'Azure Resource Manager'
+          #     azureSubscriptionEndpoint: $(azureSubscriptionEndpoint)
+          #     azureResourceGroup: $(resourceGroup)  # Dynamically replaced with environment value
+          #     kubernetesCluster: $(aksCluster)
+          #     namespace: $(namespace)
+          #     command: apply
+          #     useConfigurationFile: true
+          #     configuration: |
+          #       $(manifestsPath)/service-b/deployment.yaml
+
+
+          # - task: Kubernetes@1
+          #   displayName: 'Deploy Service A'
+          #   inputs:
+          #     connectionType: 'Azure Resource Manager'
+          #     azureSubscriptionEndpoint: $(azureSubscriptionEndpoint)
+          #     azureResourceGroup: $(resourceGroup)  # Dynamically replaced with environment value
+          #     kubernetesCluster: $(aksCluster)
+          #     namespace: $(namespace)
+          #     command: apply
+          #     useConfigurationFile: true
+          #     configuration: |
+          #       $(manifestsPath)/service-b/service.yaml
