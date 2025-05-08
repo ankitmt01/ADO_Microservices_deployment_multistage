@@ -64,7 +64,7 @@ stages:
               useConfigurationFile: true
               configuration: >
                 $(manifestsPath)/service-b/deployment.yaml
-                $(manifestsPath)/service-b/service.yaml
+              #  $(manifestsPath)/service-b/service.yaml
 
 
 
