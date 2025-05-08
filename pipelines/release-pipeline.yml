@@ -49,6 +49,19 @@ stages:
               echo "Resolved path: $(manifestsPath)/service-b/deployment.yaml"
             displayName: 'Debug: Check Directory Tree'
           
+
+          - task: AzureCLI@2
+            displayName: 'Create ACR Secret in Kubernetes'
+            inputs:
+              azureSubscription: $(azureSubscriptionEndpoint)
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                kubectl create secret docker-registry acr-auth \
+                  --docker-server=devacs8795478.azurecr.io \
+                  --docker-username=devacs8795478 \
+                  --docker-password=GjehVK4WLMqXueJYdJy/SaImYpOyUmVDOn/43JK5q8+ACRB6LItt \
+                  -n $(namespace)
         
 
 
