@@ -9,7 +9,7 @@ variables:
   location: 'East US'  # Define your region
 
 pool:
-  vmImage: 'ubuntu-latest'
+  name: 'hello'
 
 stages:
 - stage: Terraform_Init_And_Apply
