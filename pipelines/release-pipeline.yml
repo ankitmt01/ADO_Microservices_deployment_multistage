@@ -1,10 +1,6 @@
 trigger: none
 
 
-pool:
-  name: hello
-
-  
 parameters:
   - name: environment
     displayName: 'Select environment'
@@ -17,9 +13,13 @@ parameters:
 
 variables:
   azureSubscriptionEndpoint: 'terraform-devops'  # This should be the name of the service connection
+  resourceGroup: 'rg-${{ parameters.environment }}'  # Dynamically refers to resource group like rg-dev, rg-preprod, etc.
   aksCluster: 'hellosdev'  # Ensure this matches the actual AKS cluster name
-  manifestsPath: 'manifests/$(environment)'  # Path to the manifests directory for the environment
+  manifestsPath: 'manifests/${{ parameters.environment }}'  # Path to the manifests directory for the environment
   namespace: ${{ parameters.environment }}  # Reference the parameter value here
+
+pool:
+  name: hello  # Ensure this matches your agent pool name
 
 stages:
   - stage: Deploy
@@ -34,7 +34,7 @@ stages:
             inputs:
               connectionType: 'Azure Resource Manager'
               azureSubscriptionEndpoint: $(azureSubscriptionEndpoint)
-              azureResourceGroup: rg-dev  # Dynamically replaced with environment value
+              azureResourceGroup: $(resourceGroup)  # Dynamically replaced with environment value
               kubernetesCluster: $(aksCluster)
               namespace: $(namespace)
               command: apply
@@ -46,7 +46,7 @@ stages:
             inputs:
               connectionType: 'Azure Resource Manager'
               azureSubscriptionEndpoint: $(azureSubscriptionEndpoint)
-              azureResourceGroup: rg-$(environment)  # Dynamically replaced with environment value
+              azureResourceGroup: $(resourceGroup)  # Dynamically replaced with environment value
               kubernetesCluster: $(aksCluster)
               namespace: $(namespace)
               command: apply
@@ -60,7 +60,7 @@ stages:
             inputs:
               connectionType: 'Azure Resource Manager'
               azureSubscriptionEndpoint: $(azureSubscriptionEndpoint)
-              azureResourceGroup: rg-$(environment)  # Dynamically replaced with environment value
+              azureResourceGroup: $(resourceGroup)  # Dynamically replaced with environment value
               kubernetesCluster: $(aksCluster)
               namespace: $(namespace)
               command: apply
