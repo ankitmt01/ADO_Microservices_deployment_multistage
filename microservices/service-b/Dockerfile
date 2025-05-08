@@ -8,5 +8,5 @@ RUN pip install flask
 
 EXPOSE 80
 
-CMD ["python", "app.py"]
+CMD ["python3", "app.py"]
 # Dockerfile for service-b
