@@ -34,7 +34,7 @@ stages:
             inputs:
               connectionType: 'Azure Resource Manager'
               azureSubscriptionEndpoint: $(azureSubscriptionEndpoint)
-              azureResourceGroup: rg-$(environment)  # Dynamically replaced with environment value
+              azureResourceGroup: rg-dev  # Dynamically replaced with environment value
               kubernetesCluster: $(aksCluster)
               namespace: $(namespace)
               command: apply
